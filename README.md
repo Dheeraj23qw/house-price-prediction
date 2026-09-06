@@ -8,7 +8,7 @@
 
 > A production-grade Machine Learning regression system estimating residential real estate market valuations across major metropolitan cities. Features custom feature engineering, outlier detection, cross-validation model benchmarking, hyperparameter tuning, and an interactive Streamlit valuation calculator.
 
-📖 **[Read the Pro Concepts & Technical Interview Guide](./CONCEPTS_AND_INTERVIEW_GUIDE.md)** for hedonic pricing theory, regularization mathematics, loss derivations, and top 10 interview Q&A.
+📑 **[Technical Architecture & System Specification](./docs/ARCHITECTURE.md)**: Deep dive into hedonic pricing theory, regularization mathematics, robust scaling, and engineering tradeoffs.
 
 ---
 
