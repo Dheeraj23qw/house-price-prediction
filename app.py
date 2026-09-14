@@ -14,12 +14,15 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "src")))
 
 from predict import predict_house_price, load_housing_model_assets, format_currency_inr
 
-st.set_page_config(
-    page_title="Real Estate Property Valuation Engine",
-    page_icon="🏡",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+try:
+    st.set_page_config(
+        page_title="Real Estate Property Valuation Engine",
+        page_icon="🏡",
+        layout="wide",
+        initial_sidebar_state="expanded"
+    )
+except Exception:
+    pass
 
 st.markdown("""
 <style>
@@ -61,12 +64,17 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+@st.cache_resource
+def get_housing_assets():
+    return load_housing_model_assets()
+
+
 def main():
     st.markdown('<div class="main-header">🏡 Real Estate Valuation & Price Engine</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Production Regression Pipeline with XGBoost & Property Feature Intelligence</div>', unsafe_allow_html=True)
 
     try:
-        model, metrics, feat_importances = load_housing_model_assets()
+        model, metrics, feat_importances = get_housing_assets()
     except Exception as e:
         st.error(f"⚠️ Model artifacts not found. Please run the training script first: `python src/train.py`\n\nError: {e}")
         st.stop()
@@ -173,7 +181,7 @@ def main():
             <div class="price-card">
                 <div class="price-title">Estimated Market Valuation</div>
                 <div class="price-amount">{formatted_price}</div>
-                <div class="price-range">Estimated Fair Range: <b>{range_str}</b></div>
+                <div class="price-range">Fair Value Band (±5%): <b>{range_str}</b></div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -250,11 +258,15 @@ def main():
                     batch_df["Formatted_Price"] = [format_currency_inr(p) for p in preds]
                     batch_df["Price_Per_Sqft"] = np.round((preds * 100000.0) / batch_df["Area_sqft"], 0)
                     
+                    st.session_state["batch_results"] = batch_df
                     st.success("Valuations Computed Successfully!")
-                    st.dataframe(batch_df[["Formatted_Price", "Predicted_Price_Lakhs", "Price_Per_Sqft", "Location", "Area_sqft", "Bedrooms"]].head(20))
-                    
-                    csv = batch_df.to_csv(index=False).encode('utf-8')
-                    st.download_button("Download Enriched Valuations CSV", csv, "house_prices_predicted.csv", "text/csv")
+
+            if "batch_results" in st.session_state:
+                res_df = st.session_state["batch_results"]
+                st.dataframe(res_df[["Formatted_Price", "Predicted_Price_Lakhs", "Price_Per_Sqft", "Location", "Area_sqft", "Bedrooms"]].head(20))
+                
+                csv = res_df.to_csv(index=False).encode('utf-8')
+                st.download_button("Download Enriched Valuations CSV", csv, "house_prices_predicted.csv", "text/csv")
 
 
 if __name__ == "__main__":

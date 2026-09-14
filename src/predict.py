@@ -1,11 +1,15 @@
 """Inference module for House Price Valuation."""
 
 import os
+import sys
 import json
 import joblib
 import pandas as pd
 import numpy as np
 from typing import Dict, Any, Union
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from preprocessor import HousingFeatureEngineer  # Required for joblib unpickling
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "house_price_pipeline.joblib")
@@ -51,9 +55,10 @@ def predict_house_price(property_data: Union[Dict[str, Any], pd.DataFrame]) -> D
     
     if isinstance(property_data, dict):
         # Infer city if missing from Location string
-        if "City" not in property_data and "Location" in property_data:
-            property_data["City"] = property_data["Location"].split(" - ")[0]
-        df = pd.DataFrame([property_data])
+        data = property_data.copy()
+        if "City" not in data and "Location" in data:
+            data["City"] = data["Location"].split(" - ")[0]
+        df = pd.DataFrame([data])
     else:
         df = property_data.copy()
         if "City" not in df.columns and "Location" in df.columns:

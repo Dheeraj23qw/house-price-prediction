@@ -151,7 +151,7 @@ def load_raw_data(data_path: Optional[str] = None) -> pd.DataFrame:
 
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Cleans data, removes statistical outliers via IQR method on Area and Price."""
+    """Cleans data, removes statistical outliers via Percentile Trimming (1st/99th percentile) on Area and Price."""
     df_clean = df.copy()
     
     # Handle missing values if any
@@ -159,18 +159,18 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     if "Price_Lakhs" in df_clean.columns:
         df_clean["Price_Lakhs"] = pd.to_numeric(df_clean["Price_Lakhs"], errors="coerce").fillna(df_clean["Price_Lakhs"].median())
     
-    # Outlier removal via IQR on Area and Price
-    q1_area = df_clean["Area_sqft"].quantile(0.01)
-    q3_area = df_clean["Area_sqft"].quantile(0.99)
+    # Outlier removal via percentile trimming on Area and Price
+    p01_area = df_clean["Area_sqft"].quantile(0.01)
+    p99_area = df_clean["Area_sqft"].quantile(0.99)
     df_clean = df_clean[
-        (df_clean["Area_sqft"] >= q1_area) & (df_clean["Area_sqft"] <= q3_area)
+        (df_clean["Area_sqft"] >= p01_area) & (df_clean["Area_sqft"] <= p99_area)
     ].reset_index(drop=True)
     
     if "Price_Lakhs" in df_clean.columns:
-        q1_price = df_clean["Price_Lakhs"].quantile(0.01)
-        q3_price = df_clean["Price_Lakhs"].quantile(0.99)
+        p01_price = df_clean["Price_Lakhs"].quantile(0.01)
+        p99_price = df_clean["Price_Lakhs"].quantile(0.99)
         df_clean = df_clean[
-            (df_clean["Price_Lakhs"] >= q1_price) & (df_clean["Price_Lakhs"] <= q3_price)
+            (df_clean["Price_Lakhs"] >= p01_price) & (df_clean["Price_Lakhs"] <= p99_price)
         ].reset_index(drop=True)
     
     return df_clean

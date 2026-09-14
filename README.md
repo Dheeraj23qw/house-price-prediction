@@ -4,9 +4,9 @@
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4%2B-orange.svg)](https://scikit-learn.org/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-2.0%2B-red.svg)](https://xgboost.readthedocs.io/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B.svg)](https://streamlit.io/)
-[![Status](https://img.shields.io/badge/Status-Completed-success.svg)]()
+[![Status](https://img.shields.io/badge/Status-Completed-success.svg)](https://github.com/Dheeraj23qw/house-price-prediction)
 
-> A production-grade Machine Learning regression system estimating residential real estate market valuations across major metropolitan cities. Features custom feature engineering, outlier detection, cross-validation model benchmarking, hyperparameter tuning, and an interactive Streamlit valuation calculator.
+> An Automated Valuation Model (AVM) for residential real estate pricing across major Indian metropolitan cities. Incorporates hedonic feature engineering, RobustScaler data normalization, multi-model benchmarking, and a production Streamlit valuation interface.
 
 📑 **[Technical Architecture & System Specification](./docs/ARCHITECTURE.md)**: Deep dive into hedonic pricing theory, regularization mathematics, robust scaling, and engineering tradeoffs.
 
@@ -63,11 +63,11 @@ flowchart LR
 | **Random Forest Regressor** | 0.9728 | ₹10.27L | ₹15.29L |
 | **XGBoost Regressor (Tuned)** 🏆 | **0.9799** | **₹8.42L** | **₹13.14L** |
 
-### Test Set Performance (1,157 held-out listings):
-* **$R^2$ Score**: `0.9795` (explains **97.95%** of price variance)
-* **Mean Absolute Error (MAE)**: `₹8.35 Lakhs`
-* **Mean Absolute Percentage Error (MAPE)**: `6.45%`
-* **Root Mean Squared Error (RMSE)**: `₹13.43 Lakhs`
+### Test Set Performance (1,153 held-out listings):
+* **$R^2$ Score**: `0.9799` (explains **98.0%** of property price variance)
+* **Mean Absolute Error (MAE)**: `₹7.95 Lakhs`
+* **Mean Absolute Percentage Error (MAPE)**: `5.93%`
+* **Root Mean Squared Error (RMSE)**: `₹12.99 Lakhs`
 
 ---
 
@@ -76,7 +76,7 @@ flowchart LR
 1. **💰 Real-Time Valuation Calculator**:
    - Sliders and select boxes for location, built-up area, BHK configuration, property age, furnishing, and floor levels.
    - Quick 1-Click Presets (*Chennai 3 BHK*, *Mumbai Bandra Luxury*, *Bengaluru Tech Corridor*, etc.).
-   - Estimated Fair Valuation Card with confidence intervals (e.g. `₹1.74 Crores (Fair Range: ₹1.65 — ₹1.83 Crores)`).
+   - Estimated Fair Valuation Card with fair value bands (e.g. `₹1.82 Crores (Fair Value Band: ₹1.73 — ₹1.91 Crores)`).
    - Price per sq.ft metric and property layout breakdown.
 2. **📊 Model Benchmarks & Predictive Drivers**:
    - Cross-validation leaderboard and test metrics.
