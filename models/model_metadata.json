@@ -1,0 +1,12 @@
+{
+  "model_version": "c72b515f72ab",
+  "artifact_sha256": "c72b515f72abbab703da0a64a7f88774be7b84fbd82ea133c4ee5b2627c8218a",
+  "training_data_sha256": "a2a2894b6ec625641ec2cbd9cce4fe70ee59a2728ceb86459932fb7bdc98f44d",
+  "trained_at": "2026-12-09T00:18:08+00:00",
+  "test_r2": 0.9798702465043397,
+  "test_mape_pct": 5.925907704122131,
+  "python": "3.14.3",
+  "scikit_learn": "1.9.1",
+  "xgboost": "3.4.1",
+  "pandas": "3.1.2"
+}

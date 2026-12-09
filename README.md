@@ -1,8 +1,9 @@
-# 🏡 Project 2: Advanced Real Estate Property Valuation Engine
+# 🏡 Advanced Real Estate Property Valuation Engine
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4%2B-orange.svg)](https://scikit-learn.org/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.0%2B-red.svg)](https://xgboost.readthedocs.io/)
+[![CI](https://github.com/Dheeraj23qw/house-price-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/Dheeraj23qw/house-price-prediction/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.9-orange.svg)](https://scikit-learn.org/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-3.4-red.svg)](https://xgboost.readthedocs.io/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B.svg)](https://streamlit.io/)
 [![Status](https://img.shields.io/badge/Status-Completed-success.svg)](https://github.com/Dheeraj23qw/house-price-prediction)
 
@@ -76,48 +77,82 @@ flowchart LR
 1. **💰 Real-Time Valuation Calculator**:
    - Sliders and select boxes for location, built-up area, BHK configuration, property age, furnishing, and floor levels.
    - Quick 1-Click Presets (*Chennai 3 BHK*, *Mumbai Bandra Luxury*, *Bengaluru Tech Corridor*, etc.).
-   - Estimated Fair Valuation Card with fair value bands (e.g. `₹1.82 Crores (Fair Value Band: ₹1.73 — ₹1.91 Crores)`).
+   - Valuation card with a calibrated 90 % interval (e.g. `₹1.82 Crores, 90 % interval ₹1.60 — ₹2.03 Crores`) and a warning when inputs fall outside the training data.
    - Price per sq.ft metric and property layout breakdown.
 2. **📊 Model Benchmarks & Predictive Drivers**:
    - Cross-validation leaderboard and test metrics.
    - Plotly horizontal bar chart of top feature importances.
 3. **📁 Batch Property Portfolio Valuation**:
-   - Upload CSV files of real estate inventory to compute bulk valuations with downloadable output.
+   - Upload CSV files of real estate inventory; every row is validated (a bad row is reported by index) and valued with its interval and an extrapolation flag.
 
 ---
 
-## 🚀 6. How to Run Locally
+## 🚀 6. How to Run
 
 ```bash
-cd 02-house-price-prediction
-pip install -r requirements.txt
-python src/train.py
-streamlit run app.py
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dashboard,dev]"
 ```
+
+| Task | Command |
+|:--|:--|
+| Train (CV benchmark, tuning, interval calibration, artifacts) | `python -m house_price.train` |
+| Value a sample property | `python -m house_price.predict` |
+| HTTP API | `uvicorn house_price.api:app --port 8000` → docs at `/docs` |
+| Dashboard | `streamlit run app.py` |
+| Tests and lint | `pytest` · `ruff check src tests app.py` |
+| Container | `docker build -t house-price . && docker run -p 8000:8000 house-price` |
+
+### API
+
+| Method | Path | Purpose |
+|:--|:--|:--|
+| `GET` | `/health` | Liveness |
+| `GET` | `/v1/model` | Model version, test metrics, interval calibration, training ranges |
+| `POST` | `/v1/valuate` | Value one property: price, 90 % interval, ₹/sq.ft, extrapolation warnings |
+| `POST` | `/v1/valuate/batch` | Value up to 1,000 properties |
+
+```bash
+curl -s localhost:8000/v1/valuate -H 'content-type: application/json' -d '{
+  "property": {"Location": "Chennai - Anna Nagar", "Area_sqft": 1500, "Bedrooms": 3, "Bathrooms": 2,
+    "Age_years": 8, "Furnishing": "Semi-Furnished", "Parking_spaces": 1, "Floor_level": 4, "Total_Floors": 12}}'
+```
+
+`City` is not an input: it is derived from `Location`, so the two can never contradict each other.
 
 ---
 
-## 📂 7. Project Structure
+## 🛠️ 7. Production Engineering
+
+* **Honest uncertainty** — the old fixed "±5 % fair value band" contained only **51 %** of real held-out prices. The interval is now calibrated from out-of-fold residuals on the training split (≈ −12 % / +12 %) and covers **89 %** of held-out prices against a nominal 90 %; CI fails if coverage drifts more than 5 points.
+* **Extrapolation warnings** — training ranges are stored with the model; an input outside them (a 15,000 sq.ft flat, an 80-floor tower) is still valued but flagged.
+* **No silent clamping** — the old code floored every estimate at ₹10 Lakhs; out-of-domain input is now rejected or flagged instead.
+* **Strict input contract** — Pydantic schema: known locations and furnishing types, numeric ranges, floor ≤ total floors, unknown fields rejected.
+* **Traceable artifacts** — `models/model_metadata.json` records artifact and training-data SHA-256, library versions and test metrics; a test fails if the artifact and metadata drift apart.
+* **Quality gate** — CI fails below test R² 0.95 or above 8 % MAPE.
+* **Installable package** — the pickle references `house_price.*`, so it loads wherever the package is installed (no `sys.path` hacks).
+* **Container** — slim, non-root, health-checked; CI builds it and smoke-tests a real request.
+* **CI** — ruff, formatting and 30 tests on Python 3.12–3.13, plus the Docker build.
+
+---
+
+## 📂 8. Project Structure
 
 ```text
-02-house-price-prediction/
-├── data/
-│   ├── raw/                      # Raw housing dataset
-│   └── processed/                # Cleaned property dataset
-├── notebooks/
-│   ├── 01_eda_and_preprocessing.ipynb
-│   └── 02_model_experimentation.ipynb
-├── src/
-│   ├── __init__.py
-│   ├── data_loader.py            # Dataset generation & outlier cleaning
-│   ├── preprocessor.py           # Feature engineering & ColumnTransformer
-│   ├── train.py                  # CV benchmarking & hyperparameter tuning
-│   └── predict.py                # Valuation inference engine
-├── models/
-│   ├── house_price_pipeline.joblib
-│   ├── model_metrics.json
-│   └── feature_importances.json
-├── app.py                        # Streamlit web application
-├── requirements.txt
-└── README.md
+house-price-prediction/
+├── src/house_price/
+│   ├── config.py           # Paths (env-overridable), interval coverage, batch limit
+│   ├── schemas.py          # Property input contract, derived City
+│   ├── data_loader.py      # Synthetic market generator, outlier trimming
+│   ├── preprocessor.py     # HousingFeatureEngineer & ColumnTransformer
+│   ├── train.py            # CV benchmark, tuning, interval calibration, artifacts + metadata
+│   ├── predict.py          # Validation, valuation, interval, extrapolation warnings
+│   └── api.py              # FastAPI service
+├── tests/                  # Features, schema, inference, API, model quality
+├── models/                 # Pipeline, metrics, feature importances, metadata
+├── notebooks/              # EDA and experimentation
+├── app.py                  # Streamlit dashboard
+├── Dockerfile
+├── pyproject.toml
+└── .github/workflows/ci.yml
 ```

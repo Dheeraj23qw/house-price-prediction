@@ -24,5 +24,41 @@
     "mae_lakhs": 7.945556703486447,
     "rmse_lakhs": 12.988738929529775,
     "mape_pct": 5.925907704122131
+  },
+  "interval": {
+    "nominal_coverage": 0.9,
+    "low_ratio": 0.878800855603388,
+    "high_ratio": 1.116934369262509,
+    "test_coverage": 0.8898525585429314
+  },
+  "training_ranges": {
+    "Area_sqft": [
+      431.0,
+      3549.0
+    ],
+    "Bedrooms": [
+      1.0,
+      5.0
+    ],
+    "Bathrooms": [
+      1.0,
+      6.0
+    ],
+    "Age_years": [
+      0.0,
+      30.0
+    ],
+    "Parking_spaces": [
+      0.0,
+      3.0
+    ],
+    "Floor_level": [
+      1.0,
+      30.0
+    ],
+    "Total_Floors": [
+      4.0,
+      30.0
+    ]
   }
 }
